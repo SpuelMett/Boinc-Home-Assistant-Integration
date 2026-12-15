@@ -79,10 +79,6 @@ class BoincSensor(CoordinatorEntity[BoincCoordinator], SensorEntity):
         self._attr_unique_id = f"{coordinator.get_entry_name()}_{description.key}"
 
     @property
-    def available(self) -> bool:
-        return True
-
-    @property
     def native_value(self) -> int | None:
         """Return sensor state."""
         if (value := self.coordinator.data[self.entity_description.key]) is None:
