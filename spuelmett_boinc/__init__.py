@@ -26,6 +26,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     checkpoint_time = entry.options["checkpoint_time"]
 
     boinc = BoincControl(ip, password, checkpoint_time)
+    coordinator = BoincCoordinator(hass, entry, boinc)
+    await coordinator.async_config_entry_first_refresh()
+
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = boinc
 
     # register update options callback
@@ -78,8 +81,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][listener_name] = remove_listener
 
     # setup sensor stuff
-    coordinator = BoincCoordinator(hass, entry, boinc)
-    await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
